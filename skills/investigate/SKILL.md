@@ -17,6 +17,32 @@ whether an approach can meet the requirements.
 
 - Run `accio topic use <slug>` with a short kebab-case slug for this work.
   Reuse the slug when revising an investigation.
+
+Start 3 to 5 research workers before choosing an approach or asking the user
+to make a product decision. Start with three. Add a fourth or fifth when
+there is a distinct question to answer. Use either role more than once:
+
+- [codebase-research](agents/codebase-research.toml) traces behavior in the repository.
+- [web-research](agents/web-research.toml) checks external claims against primary sources.
+
+Use GPT-6 Luna (`gpt-6-luna`) with medium reasoning for every worker. If the
+runtime takes a prompt instead of a named role, pass the role's instructions
+and set its model and effort explicitly.
+
+Give each worker one question
+and a short "don't go there" list naming the other workers' topics. For example,
+one worker can trace the write path, another can check retry tests, and a third
+can check the database's documented concurrency guarantees.
+
+Assign each worker its own Markdown file. For an Accio topic, resolve each path
+with `accio path research --name <question-slug>.md`. With another artifact
+location, use its `research/` directory. If workers have separate filesystems,
+collect their notes and save them at the assigned paths.
+
+Run workers in parallel as capacity allows. Read all assigned notes and check
+the evidence before proceeding. Retry a failed assignment. If the required
+workers or model remain unavailable, report the blocker before making decisions.
+
 - Establish current behavior, relevant code paths, callers, persisted data,
   external contracts, and constraints. Research prior art where useful. Check
   external claims against current primary sources and the project's versions.
@@ -26,8 +52,8 @@ whether an approach can meet the requirements.
   evidence supports them.
 - Cite file paths and lines or source URLs.
 
-Research enough to explain the problem and ask informed questions. Keep evidence
-in chat until the final handoff. Recommend an approach after the interview and
+Research enough to explain the problem and ask informed questions. Discuss the worker findings
+in chat before the final handoff. Recommend an approach after the interview and
 targeted research.
 
 ## 2. Explain what you found

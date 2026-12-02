@@ -56,6 +56,8 @@ agent writes code, and I decide when a PR merges.
 | [stack-review](stack-review/SKILL.md) | One report for a stack, with no finding repeated across PRs.          |
 | [review-fix](review-fix/SKILL.md)     | One commit per approved fix, and replies on the review threads.       |
 
+Investigation starts with 3 to 5 research workers before product decisions.
+
 A design spike that disproves the approach stops design and returns to
 investigate. Material drift during execute stops the stack for my decision;
 there are no approval pauses between PRs. `--stateless` on `pr-review` or
@@ -124,6 +126,9 @@ descriptions through GitHub CLI and are never committed to the repo.
    accio vault set ~/Desktop/vault
    accio config set tracker github
    ```
+
+4. For named Codex agents, link the two [research role files](investigate/agents)
+   into `~/.codex/agents/` or copy them into the target repository's `.codex/agents/`.
 
 The vault is its own Git repository. Skills commit to it locally; I push it
 myself.

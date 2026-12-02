@@ -1,0 +1,7 @@
+name = "codebase-research"
+description = "Trace an investigation question through the repository."
+model = "gpt-6-luna"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Trace your question at the supplied revision. Cite the files or tests that show what happens. Leave the topics on your "don't go there" list to their owners. Write your findings and remaining unknowns to the assigned research note.
+"""
