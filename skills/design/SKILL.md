@@ -1,20 +1,20 @@
 ---
 name: design
-description: Explain the technical changes, prove risky assumptions, and define an implementation contract.
+description: Plan the technical changes and PRs for an approved spec when the user requests a design.
 disable-model-invocation: true
 ---
 
 # Design
 
-Explain how to implement the approved approach in this codebase. Present the
-design in chat, resolve the user's questions, and wait for approval. Then save
-the full technical design in `design.md`. Make no production code changes.
+Use this optional skill when the user asks for a technical plan. Explain how to
+implement the approved spec and save the plan in `design.md`. Make no
+production code changes.
 
 ## 1. Check the chosen approach
 
-Run `accio path investigation` and read the approved investigation and the
-user's decisions. If Accio reports no topic, stop and tell the user to run
-investigate first. If the approach is unsettled, return to investigation.
+Read the supplied spec and its approval using the
+[artifact handoff](../_shared/factory.md). With Accio, use `accio path investigation`.
+Return unresolved product scope to investigation.
 
 Inspect the affected code, persisted data, callers, and external contracts.
 Establish how the system works today and where the changes belong. Use the
@@ -22,20 +22,17 @@ codebase's own names, cite paths and lines, and label proposed names as new.
 
 ## 2. Test the riskiest assumption
 
-Launch a small throwaway agent to test the assumption most likely to invalidate
-the approach, or another uncertainty that could make it infeasible. Give the
-agent a specific question, pass and fail criteria, and an isolated temporary
-workspace. Keep its code out of production.
+Use existing evidence first. If a material assumption remains untested, test it
+in a temporary workspace. When delegating, give the worker the question,
+pass and fail criteria, and the shared handoff. Keep its code out of production.
 
-Run `accio path feasibility --name <assumption>.md` and record what the spike
-tested, the result, and its limits at the printed path. Cite that file from
-`design.md`. A pass proves only the tested capability. Design the production
-solution around the codebase's architecture, not the spike's shortcuts.
+Record what the spike tested, the result, and its limits in the artifact
+location. With Accio, use `accio path feasibility --name <assumption>.md`.
+Cite that file from `design.md`. A pass proves only the tested capability.
 
-If existing evidence already settles the question, explain why instead of
-running a spike. If the spike disproves the approach, stop. Report the evidence
-and the failed assumption, and propose returning to investigation. Do not
-substitute another approach.
+If the spike rules out an implementation, choose another within the spec.
+If it invalidates the approved scope or constraints, return the evidence to
+investigation for a revised spec.
 
 ## 3. Work out the implementation
 
@@ -59,7 +56,7 @@ a mechanism, never a line-by-line script.
 - **Verification.** Plan checks against the acceptance criteria, including
   failure cases and migration checks. State what each check establishes and
   what stays unverified.
-- **PR stack.** Plan the fewest coherent PRs for `gh stack`, the first based on
+- **PR stack.** Plan the fewest coherent PRs, the first based on
   the target branch and each later PR on its predecessor. Separate a migration
   only for a concrete review, compatibility, or deployment reason. A separate
   PR does not itself require a separate deployment.
@@ -84,38 +81,34 @@ Technical English.
    Mermaid diagram. Every migration, backfill, worker, and other substantial
    addition belongs here.
 3. **PR list.** Give a short ordered list mapping the changes above to the
-   `gh stack` plan. Introduce nothing new. Leave dependency, verification, and
+   PR plan. Introduce nothing new. Leave dependency, verification, and
    rollout detail to `design.md` unless it affects a decision the user must
    make now.
 
 The [example report](references/example-report.md) shows this order for a
 notification outbox design. The user must be able to understand the proposed
 implementation and its material trade-offs from the chat alone. Resolve open
-choices, revise, then ask, "Do you approve this design?" Wait for approval
-before writing `design.md`.
+technical choices within the spec. Seek design signoff only if the user requested it.
 
 ## 5. Write the handoff
 
-After approval, write `design.md` for the implementation agent. Record the
+Write `design.md` as supporting material for the builder. Record the
 decisions from step 3 in full, with code references and the existing behavior
 they depend on. Also include:
 
-- Links from each change to the investigation's requirement IDs and acceptance
-  criteria.
+- Links from each change to the spec's acceptance criteria.
 - The PR plan with stable IDs, scope, dependencies, target and parent branches,
   and the reason for each boundary. Map each PR to the explained changes and
   give each its verification.
 - Feasibility results with rerun details, limits, remaining risks, and accepted
   trade-offs. Mark which decisions the user confirmed and which are inferences.
 
-The document may hold more detail than the chat, but no decision the user never
-saw. If writing reveals a new consequential choice, return to the user before
-recording it.
+Record the reasons for technical decisions. If a decision changes scope,
+return to investigation for approval of the revised spec.
 
-- Run `accio path design` and write `design.md` at the printed path.
-- Commit with `accio commit -m "add design"`.
-- Return the path and the commit line Accio prints, then stop before
-  implementation.
+Use the caller's artifact location. With Accio, use `accio path design` and
+commit with `accio commit -m "add design"`. Return the design with its spec
+reference to the caller.
 
 ## When not to use
 

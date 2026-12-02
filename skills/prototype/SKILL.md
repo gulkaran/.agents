@@ -7,6 +7,11 @@ description: Build a throwaway prototype to answer a design question. Use when t
 
 A prototype is **throwaway code that answers a question**. The question decides the shape.
 
+When investigate requests an experiment, use the techniques below in a
+disposable checkout or scratch directory. Return the question, rerun steps,
+observations, and limits to the investigator. Skip the standalone instructions
+for promoting code, publishing a branch, or updating an issue.
+
 ## Pick a branch
 
 Identify which question is being answered, using the user's prompt, the surrounding code, or by asking if the user is around:

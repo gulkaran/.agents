@@ -14,3 +14,7 @@ I want a deeper version of this task, not a bigger one. Before rewriting it, do 
 Then rewrite my prompt to ask for exactly that.
 
 Have the rewritten prompt ask the agent to prototype any choice an experiment can settle and recommend an option based on what it observed. Leave product or preference choices that no experiment can settle for me to make.
+
+When factory calls this skill, return the rewritten prompt directly as its
+investigation brief. Preserve the user's constraints and exclusions. Suggested
+methods and checks do not add deliverables or grant approval to implement.

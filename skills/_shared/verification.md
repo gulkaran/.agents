@@ -21,8 +21,9 @@ location outside the application and shared skills repos. Do not select the
 personal vault merely because a repo-local profile exists. Use distinct run and
 PR directories so concurrent runs cannot overwrite evidence.
 
-Pass the repository path, selected profile path if known, absolute evidence
-directory, and tested revision to child workers. Keep credentials and browser
+Pass the repository location, selected profile if known, evidence directory,
+and tested commit to child workers. For a worker on another machine, transfer
+the profile and return its evidence using the [factory handoff](factory.md). Keep credentials and browser
 login state outside profiles, retained evidence, and commits.
 
 ## Creating or maintaining a verification skill
@@ -71,6 +72,5 @@ an external profile cannot be located.
 
 Generated app skills must reference this protocol's running-verification rules,
 including when invoked directly. They must not require the creation/maintenance
-question to run. Browser-based app skills also read
-`~/.agents/skills/browser/SKILL.md`. Their evidence instructions accept the
+question to run. Browser-based app skills also read the [browser skill](../browser/SKILL.md) from the supplied skill installation. Their evidence instructions accept the
 caller's resolved directory instead of hardcoding a machine-specific topic.

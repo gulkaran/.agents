@@ -1,77 +1,31 @@
 ---
 name: execute
-description: Build the approved design's PR stack with one fresh worker per PR, tests first, and a draft PR each. Use for "execute the design" or "build the PR stack". Verification, deslop, and review stay separate.
+description: Build an approved spec, verify the delivered revision with a fresh worker, repair defects, and open a PR for human review. Use for "execute the spec" or "build the PR stack".
 disable-model-invocation: true
 ---
 
 # Execute
 
-Turn the approved design into a stack of draft PRs. One fresh worker builds
-each PR in order, tests first. This skill opens the PRs and reports their
-links.
+Start with the exact spec the human approved. An existing approved design can supply that contract. If the work still needs a product decision, return it to [investigate](../investigate/SKILL.md).
 
-## 1. Read the PR plan
+## 1. Assign the build
 
-Run `accio topic current --path` and read `design.md` in that folder. If Accio
-reports no topic or the file is missing, stop and tell the human to run
-`design` first. Read nothing else. The orchestrator makes no implementation
-decisions, so it needs no other context.
+Use the [factory handoff](../_shared/factory.md) for every worker. Use one PR unless the spec or caller calls for a stack. For a stack, assign criteria to each PR and build in dependency order. Use the verified parent's head as the next base. Check cross-PR journeys on the integrated head.
 
-Take the PR plan from the design: PR IDs, branches, bases, and order. For each
-branch, run `gh pr list --head <branch> --json url,headRefOid`. A branch with
-an open PR is complete. Record its head and skip it. Start the first worker at
-the first branch without one. Never recreate or force-push an existing PR.
+Check for an existing branch, PR, or verification report before resuming. Reuse work only after matching its spec, base, and head. An open PR alone proves nothing about its behavior.
 
-## 2. Launch one worker per PR
+Assign a fresh builder to each PR with its branch and base commit. Give it the [worker contract](references/pr-worker.md), its assigned criteria, and the relevant skills. Use separate worktrees or checkouts where workers would share mutable state.
 
-Launch a fresh agent with no inherited conversation, on the session model.
-Give it [the PR worker contract](references/pr-worker.md) as its task, with
-its PR ID, branch, base, and the predecessor's head from the previous handoff
-or the skipped PR. The first PR has no predecessor.
+## 2. Verify and repair
 
-Run workers one at a time, in dependency order. Never edit the checkout
-yourself. If the harness cannot launch an agent, report that and stop. Do not
-build the stack in this conversation.
+After cleanup, give a fresh verifier the approved spec, PR base, exact delivered commit, and [verify](../verify/SKILL.md). Pass the run instructions and evidence directory. The verifier must be independent of the builder and able to run that commit. If no independent worker can run, report the missing check and keep any existing PR in draft.
 
-## 3. Check the handoff
+Send failed criteria to the builder with the verifier's reproduction steps and evidence. Repair within the approved scope and repeat verification on the new head. If a required check fails or becomes blocked on an existing ready PR, return it to draft. Keep it there through repair and verification. For a blocked check, restore the missing prerequisite and rerun it. If further progress needs access or a human decision, report exactly what is missing.
 
-When the worker returns, run one check:
+If a fix would change approved behavior, constraints, or exclusions, pause the affected work. Return the proposed change to investigate for approval of the revised spec. Never change a criterion to make a failing check pass.
 
-```bash
-gh pr view <url> --json isDraft,baseRefName,headRefOid
-```
+## 3. Deliver for review
 
-The PR must be a draft on the assigned base, at the head the handoff reports.
-If it is, print one line and launch the next worker:
+Once all required criteria pass, follow [opening-a-pr](../opening-a-pr/SKILL.md). Open or update the PR with the verified head and evidence. Mark it ready for human review unless the caller requested a draft. Confirm the remote base, head, and draft status. If the head moved, verify every required criterion on the new revision. If the base moved, recheck the integration before claiming completion.
 
-```
-pr-2 opened: <url>, tests pass
-```
-
-If the check fails or the handoff reports a blocker, stop the stack. Do not
-retry or launch a replacement worker. A blocker is a related test that cannot
-pass, or material drift: a changed acceptance criterion, public contract, PR
-boundary, or a design assumption the code disproves. The worker records minor
-deviations in `decisions.md` itself, and work continues.
-
-## 4. Report the stack
-
-After the last worker, print the PRs in order with their status:
-
-```
-pr-1: <url>, tests pass
-pr-2: <url>, tests pass
-pr-3: not started, blocked by pr-2
-```
-
-Explain a blocker in ASD-STE100 Simplified Technical English: short sentences,
-one idea each, with a named actor. For example: "The worker ran the refund
-tests. Two tests fail. The design says `Refund#amount` accepts nil. The model
-rejects nil." Then stop. Verification, cleanup, review, and marking a PR
-ready are the human's next steps.
-
-## When not to use
-
-- `design` when the implementation contract is not approved.
-- `verify` and `deslop` to prove and clean a draft before marking it ready.
-- `review-fix` for approved fixes to review findings.
+Return the PR links, tested commits, observed results, and any evidence gaps. The human controls merge and deployment.

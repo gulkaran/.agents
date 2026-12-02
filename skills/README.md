@@ -1,74 +1,32 @@
 # Skills
 
-My skills for taking a change from investigation through design,
-implementation, and review. I approve the approach and the design before the
-agent writes code, and I decide when a PR merges.
+Start with `/factory <idea>` to take a change to a PR ready for human review. Answer the open product questions and approve the complete spec in the same conversation.
 
-## Workflow
+| Step | Outcome |
+| --- | --- |
+| [Factory](factory/SKILL.md) and [sharpen](sharpen/SKILL.md) | Sharpen the request and send it straight to investigation. |
+| [Investigate](investigate/SKILL.md) | Research the code and external claims, test uncertain choices, and agree on observable acceptance criteria. |
+| [Execute](execute/SKILL.md) | Build the approved spec. Use [product-ui](product-ui/SKILL.md) for app journeys and the installed taste skill for marketing pages. |
+| [Verify](verify/SKILL.md) | A fresh verifier exercises the delivered revision. The builder fixes defects and the verifier checks the new head. |
+| [Open the PR](opening-a-pr/SKILL.md) | Publish the verified head with evidence for a human to review. The human decides when to merge and deploy. |
 
-```
-                        ┌───────────────────────┐
-    ┌──────────────────▶│     /investigate      │
-    │                   └───────────┬───────────┘
-    │                               │ approve the approach
-    │                               ▼
-    │                   ┌───────────────────────┐
-    └───────────────────┤        /design        │◀────────┐
-      spike fails or    └───────────┬───────────┘         │
-      the approach                  │ approve the design  │
-      is unsettled                  │                     │ material drift
-                                    ▼                     │
-                        ┌───────────────────────┐         │
-                        │       /execute        ├─────────┘
-                        └───────────┬───────────┘
-                                    │ draft PRs open
-                                    ▼
-                        ┌───────────────────────┐  a criterion fails:
-                        │        /verify        ├──┐ fix branch and verify again
-                        └───────────┬───────────┘◀─┘
-                                    │ verification passes
-                                    ▼
-                        ┌───────────────────────┐
-                        │        /deslop        │
-                        └───────────┬───────────┘
-                                    │
-                                    ▼
-                        ┌───────────────────────┐
-                        │  /pr-review (one PR)  │◀───────────────────────────────┐
-                        │ /stack-review (stack) │                                │
-                        └───────────┬───────────┘                                │
-                                    ├───────────────────────────┐                │
-                        no findings │                           │ findings       │ re-review the
-                                    ▼                           ▼                │ fixed revision
-                        ┌───────────────────────┐   ┌───────────────────────┐    │
-                        │         merge         │   │      /review-fix      ├────┘
-                        └───────────────────────┘   └───────────────────────┘
-```
+[Design](design/SKILL.md) is available when you want a separate implementation plan. Workers can otherwise make implementation choices within the spec. A change to agreed behavior goes back for spec approval.
 
-| Skill                                 | Writes                                                                |
-| ------------------------------------- | --------------------------------------------------------------------- |
-| [investigate](investigate/SKILL.md)   | `investigation.md`: problem, confirmed requirements, chosen approach. |
-| [design](design/SKILL.md)             | `design.md` and `feasibility/`: implementation contract and PR plan.  |
-| [execute](execute/SKILL.md)           | One draft PR per planned PR, built by a fresh worker, tests first.    |
-| [verify](verify/SKILL.md)             | Results and screenshots for the PR description.                       |
-| [deslop](deslop/SKILL.md)             | A separate cleanup commit, or nothing.                                |
-| [pr-review](pr-review/SKILL.md)       | `review/round-<n>.md` for my PRs; a chat report for coworkers' PRs.   |
-| [stack-review](stack-review/SKILL.md) | One report for a stack, with no finding repeated across PRs.          |
-| [review-fix](review-fix/SKILL.md)     | One commit per approved fix, and replies on the review threads.       |
+## Run locally or in the cloud
 
-A design spike that disproves the approach stops design and returns to
-investigate. Material drift during execute stops the stack for my decision;
-there are no approval pauses between PRs. `--stateless` on `pr-review` or
-`stack-review` writes no files, for PRs I will not fix myself.
+Use a checkout of this repository's `skills/` directory as the skill bundle. Keep its relative directory structure so workers can load shared instructions. You can link a local client's skills directory to this checkout or supply the relevant files to a remote worker. The marketing skill is a separate install named `design-taste-frontend`.
 
-## Supporting skills
+Pass an artifact directory to factory to keep the spec, research, and evidence together. Workers on other machines need accessible copies of their inputs and a way to return results. The [handoff instructions](_shared/factory.md) describe what travels with each task. The [verification protocol](_shared/verification.md) covers app profiles and evidence storage.
 
-- [tdd](tdd/SKILL.md) defines the red and green cycles execute and review-fix use.
-- [browser](browser/SKILL.md) drives Playwright CLI or Chrome DevTools CLI for verify.
-- [create-verification-skill](create-verification-skill/SKILL.md) and
-  [maintain-verification-skill](maintain-verification-skill/SKILL.md) build and
-  maintain the app profiles verify loads.
-- [opening-a-pr](opening-a-pr/SKILL.md) writes the PR title and description.
+For a local vault, configure [Accio](../accio/README.md) with `accio vault set <path>` and select a topic with `accio topic use <slug>`. Resolve its files with `accio path <artifact>`. Accio commits topic files locally.
+
+## Related skills
+
+- [TDD](tdd/SKILL.md) guides implementation. [Deslop](deslop/SKILL.md) cleans the branch before handoff.
+- [PR review](pr-review/SKILL.md) and [stack review](stack-review/SKILL.md) inspect a single PR or a stack. [Review fix](review-fix/SKILL.md) handles findings.
+- [Create](create-verification-skill/SKILL.md) or [maintain](maintain-verification-skill/SKILL.md) a reusable verification profile for an app.
+- [Skill style](_shared/skill-style.md) describes how to write skills for this repository.
+
 - [code-simplification](code-simplification/SKILL.md) runs only when I ask, in
   its own commits.
 - [research](research/SKILL.md), [prototype](prototype/SKILL.md), and
@@ -83,49 +41,3 @@ there are no approval pauses between PRs. `--stateless` on `pr-review` or
   the writing style.
 - [thermo-nuclear-code-quality-review](thermo-nuclear-code-quality-review/SKILL.md)
   is a strict maintainability review.
-
-## Topics and accio
-
-Each piece of work is a topic folder in the vault:
-
-```
-<vault>/projects/<project>/topics/<slug>/
-  investigation.md  design.md  decisions.md
-  research/  feasibility/  verification/  review/round-<n>.md
-```
-
-[accio](../accio/README.md) owns these paths. Skills never build them by hand:
-
-| Command                     | Use                                                        |
-| --------------------------- | ---------------------------------------------------------- |
-| `accio topic use <slug>`    | Start or switch the topic for this checkout.               |
-| `accio topic current`       | Print the current topic.                                   |
-| `accio path <artifact>`     | Print where an artifact goes, with `--next` for a review.  |
-| `accio commit -m "<msg>"`   | Commit the topic folder in the vault. It never pushes.     |
-| `accio config get tracker`  | Print the tracker; recipes are in `_shared/trackers/`.     |
-
-Application history keeps red tests, green implementation, deslop, and any
-requested simplification in separate commits.
-
-The [verification protocol](_shared/verification.md) defines where verify
-finds app profiles and stores evidence. Evidence images go into PR
-descriptions through GitHub CLI and are never committed to the repo.
-
-[Skill style](_shared/skill-style.md) is the guide for writing a `SKILL.md`.
-
-## Setup
-
-1. Clone this repository to `~/.agents`.
-2. Link `~/.claude/skills` to `~/.agents/skills`.
-3. Install accio and point it at the vault, as the
-   [accio README](../accio/README.md) describes:
-
-   ```sh
-   accio vault set ~/Desktop/vault
-   accio config set tracker github
-   ```
-
-The vault is its own Git repository. Skills commit to it locally; I push it
-myself.
-
-Start new work with `/investigate <what to build or fix>`.
