@@ -47,7 +47,7 @@ The left arrow returns a scope change to investigation for approval of the revis
 | Step | Outcome |
 | --- | --- |
 | [Factory](factory/SKILL.md) and [sharpen](sharpen/SKILL.md) | Sharpen the request and send it straight to investigation. |
-| [Investigate](investigate/SKILL.md) | Research the code and external claims, test uncertain choices, and agree on observable acceptance criteria. |
+| [Investigate](investigate/SKILL.md) | Run 3 to 5 research workers before making decisions. Test open questions and agree on observable acceptance criteria. |
 | [Execute](execute/SKILL.md) | Build the approved spec. Use [product-ui](product-ui/SKILL.md) for app journeys and the installed taste skill for marketing pages. |
 | [Verify](verify/SKILL.md) | A fresh verifier exercises the delivered revision. The builder fixes defects and the verifier checks the new head. |
 | [Open the PR](opening-a-pr/SKILL.md) | Publish the verified head with evidence for a human to review. The human decides when to merge and deploy. |
@@ -57,6 +57,8 @@ The left arrow returns a scope change to investigation for approval of the revis
 ## Run locally or in the cloud
 
 Use a checkout of this repository's `skills/` directory as the skill bundle. Keep its relative directory structure so workers can load shared instructions. You can link a local client's skills directory to this checkout or supply the relevant files to a remote worker. The marketing skill is a separate install named `design-taste-frontend`.
+
+For named Codex agents, link the two [research role files](investigate/agents) into `~/.codex/agents/` or copy them into the target repository's `.codex/agents/`.
 
 Pass an artifact directory to factory to keep the spec, research, and evidence together. Workers on other machines need accessible copies of their inputs and a way to return results. The [handoff instructions](_shared/factory.md) describe what travels with each task. The [verification protocol](_shared/verification.md) covers app profiles and evidence storage.
 
