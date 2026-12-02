@@ -8,7 +8,8 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-For the issue tracker and triage label vocabulary, run `accio config get tracker` and follow `~/.agents/skills/_shared/trackers/<tracker>.md`.
+Use the caller's tracker or local ticket directory. With Accio, run
+`accio config get tracker`. See [the tracker recipes](../_shared/trackers).
 
 ## Process
 
@@ -24,8 +25,7 @@ Look for opportunities to prefactor the code to make the implementation easier. 
 
 ### 3. Draft vertical slices
 
-Break the work into **tracer bullet** tickets. When publishing an approved
-design, preserve its PR grouping: multiple tickets may belong to one PR.
+Break the work into **tracer bullet** tickets. Preserve any PR grouping in the supplied spec or design. Multiple tickets may belong to one PR.
 Ticket or context-window boundaries do not create additional PRs.
 
 <vertical-slice-rules>
@@ -59,9 +59,9 @@ Iterate until the user approves the breakdown.
 
 ### 5. Publish the tickets to the configured tracker
 
-Publish the approved tickets. **How** depends on the tracker `accio config get tracker` prints; the tickets are the same either way, only the shape of the blocking edges changes:
+Publish the approved tickets to the selected destination.
 
-- **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
+- **Local files** → write one file per ticket in the supplied directory or under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking / sub-issue relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
@@ -104,7 +104,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 ## Context
 
-A link to the topic folder that `accio topic current --path` prints, if this work belongs to one. Omit otherwise.
+Link to the spec if ticket readers can open it. Otherwise include the acceptance criteria and the spec version in the ticket.
 
 </issue-template>
 

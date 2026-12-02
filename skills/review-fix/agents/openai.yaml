@@ -1,6 +1,6 @@
 interface:
   display_name: "Review-fix"
-  short_description: "Verify findings, gated fixes, resolved PR threads"
-  default_prompt: "Use $review-fix to verify the review findings, plan the fixes for my approval, then implement and resolve the threads."
+  short_description: "Repair in-scope findings and verify the PR head"
+  default_prompt: "Use $review-fix to verify the review findings, repair in-scope defects, and resolve the threads after verification."
 policy:
   allow_implicit_invocation: false

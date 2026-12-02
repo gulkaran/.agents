@@ -1,31 +1,24 @@
 ---
 name: research
-description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the configured knowledge vault. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
+description: Answer a research question from primary sources and save a cited note at the supplied location or in the local Accio topic.
 ---
 
-Resolve the destination before delegating:
+# Research
 
-- Run `accio topic current --path`. If it prints a topic, use it. Otherwise run
-  `accio topic use <slug>` with a short kebab-case slug for the research.
-- Run `accio path research --name <subject>.md` for the output path. Reuse a
-  matching note when continuing the same research; preserve unrelated notes and
-  the workflow's synthesized `investigation.md`.
-- If Accio cannot find the vault, ask the human to run `accio vault set <path>`.
-  Do not fall back to repo docs or another convenient directory. Only an
-  explicit user-specified destination overrides vault storage.
+Resolve the destination using the [artifact handoff](../_shared/factory.md).
+For an Accio topic, run `accio path research --name <subject>.md`. Reuse the
+matching note when continuing a question.
 
-Spin up a **background agent** to do the research, so you keep working while it
-reads. Pass it the research question and exact resolved output path. The
-worker writes the note without committing; the coordinating agent owns the
-vault commit after reviewing the result.
+Delegate the research to a background worker when available. If you are that
+worker, do the research yourself. Pass the question, relevant versions,
+repository revision, source constraints, and resolved output location. When
+workers have separate filesystems, return the note to the coordinator for
+storage.
 
-Its job:
+Check each claim against the source that owns it, such as the project's code,
+official documentation, specifications, or first-party APIs. Cite the evidence
+and distinguish findings from assumptions and unanswered questions.
 
-1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
-2. Write the findings to a single Markdown file, citing each claim's source.
-3. Save it to the supplied vault path and report the full path. Distinguish
-   established facts from assumptions and unresolved questions.
-
-After completion, commit the note with `accio commit -m "add research on <subject>"`,
-including meaningful updates to an existing note. Research alone does not choose
-an approach or advance the workflow.
+Return the cited note and its location. The coordinator reviews it before
+committing it with `accio commit -m "add research on <subject>"` when using
+Accio. A research note informs the spec and grants no approval.

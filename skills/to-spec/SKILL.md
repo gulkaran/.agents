@@ -6,7 +6,10 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-For the issue tracker and triage label vocabulary, run `accio config get tracker` and follow `~/.agents/skills/_shared/trackers/<tracker>.md`.
+Use the caller's tracker, or run `accio config get tracker` when using Accio.
+Follow the recipe in [the tracker directory](../_shared/trackers).
+If the caller supplies an approved spec, publish that version with its
+acceptance criteria and approval reference. Skip the synthesis steps below.
 
 ## Process
 
@@ -14,7 +17,7 @@ For the issue tracker and triage label vocabulary, run `accio config get tracker
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Check with the user that these seams match their expectations.
+Use testing decisions already settled in the conversation. Identify any open choices in the spec.
 
 3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
