@@ -2,6 +2,48 @@
 
 Start with `/factory <idea>` to take a change to a PR ready for human review. Answer the open product questions and approve the complete spec in the same conversation.
 
+## Workflow
+
+```text
+        ┌─────────────────────────────┐
+        │       /factory <idea>       │
+        └──────────────┬──────────────┘
+                       │  runs /sharpen automatically
+                       ▼
+        ┌─────────────────────────────┐
+  ┌────▶│         /investigate        │  Research, experiment, ask open questions
+  │     └──────────────┬──────────────┘
+  │                    │  You approve the complete spec
+  │                    ▼
+  │     ┌─────────────────────────────┐
+  └─────│           /execute          │◀────┐
+        └──────────────┬──────────────┘     │
+                       │                    │
+                       ▼                    │  Failed check
+        ┌─────────────────────────────┐     │
+        │           /deslop           │     │  Repair and retest
+        └──────────────┬──────────────┘     │
+                       │                    │
+                       ▼                    │
+        ┌─────────────────────────────┐     │
+        │           /verify           │─────┘
+        └──────────────┬──────────────┘
+                       │  A fresh verifier confirms every criterion on this commit
+                       ▼
+        ┌─────────────────────────────┐
+        │    Ready PR with evidence   │
+        └──────────────┬──────────────┘
+                       │
+                       ▼
+        ┌─────────────────────────────┐
+        │         Human review        │  Findings go to /review-fix, then back through verification
+        └──────────────┬──────────────┘
+                       ▼
+              Human merge and deploy
+```
+
+The left arrow returns a scope change to investigation for approval of the revised spec.
+
 | Step | Outcome |
 | --- | --- |
 | [Factory](factory/SKILL.md) and [sharpen](sharpen/SKILL.md) | Sharpen the request and send it straight to investigation. |
