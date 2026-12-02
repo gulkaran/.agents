@@ -12,19 +12,30 @@ production code untouched during investigation.
 
 ## 1. Gather evidence
 
-Use the [artifact and worker handoff](../_shared/factory.md). Delegate independent
-questions in parallel when workers are available. Give each worker the brief,
-repository revision, relevant instructions, and a distinct question and output
-location. If delegation is unavailable, do the research directly.
+Start 3 to 5 research workers before choosing an approach or asking the user
+to make a product decision. Start with three. Add a fourth or fifth when
+there is a distinct question to answer. Use either role more than once:
 
-- Ask a codebase researcher to trace current behavior through the affected
-  callers, persisted data, and external contracts. For a bug, reproduce one
-  failure and distinguish its cause from remaining hypotheses.
-- When the answer depends on an external system, give a web researcher the
-  project's dependency versions. Follow [research](../research/SKILL.md) to
-  check official docs, source, or specifications. Cite the relevant URLs.
-- Check the findings against their sources. Cite code at the investigated
-  revision and resolve conflicting claims before relying on them.
+- [codebase-research](agents/codebase-research.toml) traces behavior in the repository.
+- [web-research](agents/web-research.toml) checks external claims against primary sources.
+
+Use GPT-6 Luna (`gpt-6-luna`) with medium reasoning for every worker. If the
+runtime takes a prompt instead of a named role, pass the role's instructions
+and set its model and effort explicitly.
+
+Use the [worker handoff](../_shared/factory.md). Give each worker one question
+and a short "don't go there" list naming the other workers' topics. For example,
+one worker can trace the write path, another can check retry tests, and a third
+can check the database's documented concurrency guarantees.
+
+Assign each worker its own Markdown file. For an Accio topic, resolve each path
+with `accio path research --name <question-slug>.md`. With another artifact
+location, use its `research/` directory. If workers have separate filesystems,
+collect their notes and save them at the assigned paths.
+
+Run workers in parallel as capacity allows. Read all assigned notes and check
+the evidence before proceeding. Retry a failed assignment. If the required
+workers or model remain unavailable, report the blocker before making decisions.
 
 ## 2. Test questions that evidence can settle
 
