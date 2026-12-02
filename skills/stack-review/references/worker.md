@@ -6,8 +6,9 @@ that you review.
 
 ## 1. Run pr-review
 
-Follow [pr-review](../../pr-review/SKILL.md) for your PR with
-`--stateless`. Use the supplied copy when workers have separate checkouts.
+Read `~/.agents/skills/pr-review/SKILL.md` and follow it for your PR with
+`--stateless`. You cannot load it as a skill, so read the file. Its
+references are in `~/.agents/skills/pr-review/references/`.
 
 - **Range.** Review your PR against its own base commit, not against `main`.
 - **Checkout.** Read code with `git diff <base>...<head>` and

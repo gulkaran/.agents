@@ -9,7 +9,7 @@ A PR description is a one-minute briefing for a reviewer with no context: what c
 
 ## 1. Read the branch before writing
 
-- Honor a request for a draft. For factory work, check that the independent verifier passed all required criteria on the exact head before publishing a ready PR or marking an existing draft ready.
+- Take draft or ready from the caller. Execute's workers pass draft. A human who invokes this skill directly gets ready for review. Marking a draft ready is the human's action with `gh pr ready`; this skill never does it, including when it updates a body with screenshots.
 - Diff against the base and read every file. For a stack, the base is the assigned parent branch. Describe the diff that exists, not the work you remember doing.
 - Keep red tests, green implementation, deslop, and any human-requested simplification in separate commits throughout PR preparation and review. Never amend, squash, or fixup cleanup into implementation.
 - No unrelated changes, generated noise, credentials, or AI attribution trailers.
@@ -52,7 +52,7 @@ Rules the shape does not make obvious:
 
 - **A screenshot proves a visible change or is omitted.** Use the inspected captures and captions from `verify`. Upload them as GitHub attachments through the procedure below. Never commit an image, HTML preview, or "previews" doc to the repo to have something to link. Missing capture is a reported gap, not a fabricated image.
 - **No links a reviewer cannot open.** The posted body must contain hosted image URLs, never vault folders, local paths, or local design docs. Local image paths are allowed only in the temporary body file before `--attach` rewrites them.
-- For a verified feature, identify the tested commit, observed behavior, and any remaining limits. Distinguish builder checks from independent verification.
+- **Deviations from the design go to the human and `decisions.md`, not the PR.** The PR still states the shipped behavior and its limits plainly.
 - **No recitals.** No raw logs, per-test narratives, evidence checklists, or accounts of local setup. A measurement belongs only when it explains the improvement.
 - **The repo's template wins.** When `AGENTS.md` or `.github/PULL_REQUEST_TEMPLATE.md` requires sections, use them and fit the content above inside.
 
@@ -90,14 +90,12 @@ an upload fails; report the evidence delivery gap if it cannot be repaired.
 Replace any remaining local reference for a failed upload with a plain gap note
 so the published description never leaves a broken local image link.
 
-If a published head loses its verified status, use `gh pr ready <number> --undo` to return it to draft. For an existing draft, verify its head and update its evidence before running
-`gh pr ready <number>` when the caller wants a ready PR.
-Read back `gh pr view <number> --json body,url,headRefOid,isDraft,baseRefName`. Confirm each selected
+Read back `gh pr view <number> --json body,url,headRefOid`. Confirm each selected
 image has a hosted URL and no local image references remain. Inspect the rendered
 description when browser access is available; otherwise report that rendering
 was not checked. Do not upload screenshots from an earlier head as current proof.
 
-Use the assigned PR grouping and base. Reuse an existing PR for this
+Follow the design's PR grouping and assigned base. Reuse an existing PR for this
 branch instead of opening a duplicate. Attach the PR to the current chat when
 supported. For topic work, return the URL and upload outcome in the PR handoff.
 

@@ -1,6 +1,6 @@
 interface:
   display_name: "Execute"
-  short_description: "Build an approved spec and verify the PR for review"
-  default_prompt: "Use $execute to build the approved spec, verify the delivered revision, and prepare the PR for review."
+  short_description: "Fresh worker per PR, draft PRs, then the links"
+  default_prompt: "Use $execute to build the approved PR stack as draft PRs with tests first, then report the links."
 policy:
   allow_implicit_invocation: false

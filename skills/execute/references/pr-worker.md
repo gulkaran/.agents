@@ -1,11 +1,63 @@
 # PR worker contract
 
-Read the [factory handoff](../../_shared/factory.md), repository instructions, and the full approved spec. Identify the criteria assigned to this PR. Start from the supplied repository revision. An optional design can explain earlier decisions. The spec controls the work.
+The execute orchestrator launches one fresh worker per planned PR. The worker
+builds only that PR and opens it as a draft. It does not verify the change in
+a running application, clean the branch, or start the next PR.
 
-1. Use the assigned branch and base. Resume an existing branch at its confirmed head. Preserve unrelated work and avoid force pushes. For a stack, branch from the supplied parent commit.
-2. Choose the implementation, internal interfaces, and tests within the approved constraints. Follow [tdd](../../tdd/SKILL.md) for behavior changes. Commit a failing test for one behavior, then the passing change. Derive expected values from the spec. Record the reason for any post-red test edit with the run's decisions.
-3. For application screens, use [product-ui](../../product-ui/SKILL.md). For a marketing page, use the installed design-taste-frontend skill when applicable. For either kind of screen, run the actual UI, exercise the journey, inspect the rendered result, and fix what you find. Repeat on the changed build. Report the views and states inspected.
-4. Run the related tests and repository-required checks. Fix in-scope failures. Use [deslop](../../deslop/SKILL.md) on the passing diff. Keep any cleanup in its own commit.
-5. Return the branch, base, delivered commit, commands and results, UI observations, and evidence locations. Make the exact commit accessible to the verifier. Return a scope conflict or missing prerequisite with the facts that caused it.
+## Input
 
-On a repair assignment, reproduce the reported defect, fix it on the assigned branch, and return the new commit and checks. The coordinator sends the revision to independent verification and handles PR publication.
+The orchestrator passes the PR ID, branch, base, and the predecessor's head.
+The first PR has no predecessor. Its base is the design's target branch.
+
+Read `design.md` and `decisions.md` from `accio topic current --path`. The
+design's PR plan gives this PR's scope, acceptance criteria, examples, and
+test boundaries. Read the repository instructions for the test command and
+any named pre-commit check.
+
+## Work
+
+1. **Branch.** Never discard or commit changes you did not make. For the
+   first PR, fetch and fast-forward the local target branch to its remote
+   tip, then run `gh stack init --base <base> <branch>`. For a later PR,
+   check out the predecessor's branch at its handoff head and run
+   `gh stack add <branch>`.
+2. **Test first.** Read `../../tdd/SKILL.md`. Implement one behavior at a
+   time. Write the test, watch it fail for the missing behavior, and commit
+   it as red. Write only enough code to pass it and commit it as green. Take
+   expected values from the design's examples, never from the code. Never
+   weaken an assertion to pass. If you edit a test after its red commit,
+   append the edit and its reason to `decisions.md`.
+3. **Stay in scope.** Change production code only within this PR's scope in
+   the design. Keep probe scripts, screenshots, and notes out of commits.
+4. **Run the related tests.** Run the test files this branch adds or changes
+   with the repository's documented test command. Add a lint or typecheck
+   only when the repository instructions name one as a pre-commit check. Do
+   not run the full suite, a browser, or the running application.
+5. **Record deviations.** If the implementation differs from the design in a
+   detail that does not change the contract, append the deviation and its
+   reason to `decisions.md` and run
+   `accio commit -m "record <pr-id> deviations"`. Otherwise write nothing to
+   the vault.
+6. **Open the draft PR.** Push the branch and follow
+   `../../opening-a-pr/SKILL.md` with the assigned base and the draft option.
+   The "How to test" section lists the tests you ran. Reuse an existing PR
+   for this branch instead of opening a second one.
+7. **Return the handoff.** Do not launch another worker or open another PR.
+
+A blocker stops the worker: a related test that cannot pass without weakening
+it, or material drift. Material drift is a changed acceptance criterion,
+public contract, PR boundary, or a design assumption the code disproves.
+Return the handoff with the blocker instead of working around it.
+
+## Handoff
+
+Return exactly these fields:
+
+- PR ID
+- Branch
+- Base
+- Head commit
+- PR URL
+- Tests run: the commands and their result
+- Deviation recorded: yes with the `decisions.md` entry, or no
+- Blocker: the facts, or none

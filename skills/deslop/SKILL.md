@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: Remove scratch artifacts and redundant code on a passing branch before final verification, or when asked to clean the branch.
+description: Strip a branch of everything that exists for the agent rather than the repo before it becomes a PR: local-testing docs, committed screenshots and previews, probe scripts, debug output, change-narrating comments, and reflexive code patterns. Use before a draft PR is marked ready for review, after `verify` passes, or when asked to "deslop" or "clean this branch".
 ---
 
 # Deslop
@@ -15,7 +15,7 @@ git diff --name-status <base>...HEAD
 
 For stacked PRs, use this PR's parent branch as `<base>`.
 
-Then read the repo's `AGENTS.md`, `CLAUDE.md`, or `CONTRIBUTING.md` for doc rules. Keep deliverables the caller or approved spec requires, including documentation and production assets. Apply the cleanup rules below to incidental artifacts.
+Then read the repo's `AGENTS.md`, `CLAUDE.md`, or `CONTRIBUTING.md` for doc rules. A table mapping code paths to intent docs, or a rule naming a doc that must change with the code, is an explicit rule. Nothing else is.
 
 ## 2. Delete artifacts
 
@@ -28,7 +28,7 @@ Delete from the branch, not only from the PR description:
 | Guide, reference, README, qualification checklist, or "previews" doc you wrote | Delete |
 | PNG, GIF, HTML preview, screenshot | Delete |
 | Probe script, manual-run fixture, debug output, scratch harness | Delete |
-| Test that exercises your local setup rather than a specified behavior | Delete |
+| Test that exercises your local setup rather than a behavior in the design | Delete |
 
 Evidence a human may want later goes to the caller's resolved verification directory; otherwise use `../_shared/verification.md`. Never put it in the application repo. When a deleted file was linked from a doc that stays, remove the link.
 
@@ -43,9 +43,9 @@ Read the remaining diff hunk by hunk against the surrounding file's style:
 - Casts, `any`, `T.untyped`, or lint disables added to get past an error instead of fixing it.
 - Indirection for the agent's convenience: a helper wrapping one call, a constant looked up by built string, a test helper used by one test.
 - Nesting an early return would flatten.
-- Prose in docs that stay: apply [unslop](../unslop/SKILL.md).
+- Prose in docs that stay: apply `~/.agents/skills/unslop/SKILL.md`.
 
-Keep behavior unchanged. Put a clear bug fix in its own commit and report it to the caller for verification. Small edits, not rewrites: restructuring is `code-simplification`'s job, invoked only by the human.
+Keep behavior unchanged. Put a clear bug fix in its own commit and record it in `decisions.md`. Small edits, not rewrites: restructuring is `code-simplification`'s job, invoked only by the human.
 
 ## 4. Verify and commit
 

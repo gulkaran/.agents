@@ -1,7 +1,0 @@
-name = "web-research"
-description = "Answer an investigation question using external primary sources."
-model = "gpt-6-luna"
-model_reasoning_effort = "medium"
-developer_instructions = """
-Check your question against official docs, source, or specifications for the relevant version. Cite the URLs that support your findings. Leave the topics on your "don't go there" list to their owners. Write your findings and remaining unknowns to the assigned research note.
-"""

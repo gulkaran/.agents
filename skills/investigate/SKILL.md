@@ -1,77 +1,127 @@
 ---
 name: investigate
-description: Research a feature or bug, test open questions, and prepare one complete specification for approval.
+description: Research a feature or bug, establish requirements through questioning, and recommend an approach.
 disable-model-invocation: true
 ---
 
 # Investigate
 
-Start with the user's request or the brief supplied by factory. Produce a spec
-that a builder can implement and an independent verifier can check. Keep
-production code untouched during investigation.
+Find out what to build and why. Research the problem, interview the user, and
+recommend an approach. The interview is required even when the request looks
+complete. Make no production code changes.
 
-## 1. Gather evidence
+Leave implementation details to design. Research them here when they determine
+whether an approach can meet the requirements.
 
-Start 3 to 5 research workers before choosing an approach or asking the user
-to make a product decision. Start with three. Add a fourth or fifth when
-there is a distinct question to answer. Use either role more than once:
+## 1. Research the problem
 
-- [codebase-research](agents/codebase-research.toml) traces behavior in the repository.
-- [web-research](agents/web-research.toml) checks external claims against primary sources.
+- Run `accio topic use <slug>` with a short kebab-case slug for this work.
+  Reuse the slug when revising an investigation.
+- Establish current behavior, relevant code paths, callers, persisted data,
+  external contracts, and constraints. Research prior art where useful. Check
+  external claims against current primary sources and the project's versions.
+- For a bug, trace the trigger through the code to the failure. Reproduce it when
+  possible. Separate observations, facts established by the code, inferences,
+  and what you could not check. Treat possible causes as hypotheses until the
+  evidence supports them.
+- Cite file paths and lines or source URLs.
 
-Use GPT-6 Luna (`gpt-6-luna`) with medium reasoning for every worker. If the
-runtime takes a prompt instead of a named role, pass the role's instructions
-and set its model and effort explicitly.
+Research enough to explain the problem and ask informed questions. Keep evidence
+in chat until the final handoff. Recommend an approach after the interview and
+targeted research.
 
-Use the [worker handoff](../_shared/factory.md). Give each worker one question
-and a short "don't go there" list naming the other workers' topics. For example,
-one worker can trace the write path, another can check retry tests, and a third
-can check the database's documented concurrency guarantees.
+## 2. Explain what you found
 
-Assign each worker its own Markdown file. For an Accio topic, resolve each path
-with `accio path research --name <question-slug>.md`. With another artifact
-location, use its `research/` directory. If workers have separate filesystems,
-collect their notes and save them at the assigned paths.
+Give the user enough context to make decisions. Use ASD-STE100 Simplified
+Technical English. Write short sentences, name the actor, and explain technical
+terms when they first matter.
 
-Run workers in parallel as capacity allows. Read all assigned notes and check
-the evidence before proceeding. Retry a failed assignment. If the required
-workers or model remain unavailable, report the blocker before making decisions.
+- For a bug, explain the issue, impact, and root cause or remaining hypotheses.
+  Walk through one concrete failure, then show the code trace and evidence.
+- For a feature, explain current behavior, the requested change, and the
+  constraints the interview must resolve.
 
-## 2. Test questions that evidence can settle
+Example of a bug explanation:
 
-For each material question the research leaves open, define the observation
-that would distinguish the choices. Run the smallest experiment that produces
-it. Use a temporary checkout or scratch directory, disposable data, and the
-relevant dependency versions. Keep the experiment out of the application PR.
+> You cancel the delivery. The screen hides it, but the queued job still runs.
+> The worker does not check whether the delivery was cancelled, so it sends it.
 
-Record the question, steps, observed result, limits, and recommendation. If
-the environment prevents a test, explain what remains unknown and how that
-affects the proposed scope. Reuse existing evidence when it settles the choice.
+## 3. Ask the user questions
 
-## 3. Resolve product decisions
+Interview the user until every decision within scope is settled. Organize
+requirements, scope, and acceptable trade-offs as a tree of dependent decisions.
 
-Ask only about remaining choices that affect what the user receives. Group
-independent questions and explain the consequence of each option. For example,
-a retry experiment can show whether input survives a network error. The user
-can decide how long to retain a draft after leaving the page.
+- For a feature, settle desired behavior, scope, UX, constraints, and acceptance criteria.
+- For a bug, settle expected versus actual behavior, impact, acceptable fixes,
+  behavior to preserve, and regression requirements.
 
-Use the answers to update the spec. Recheck affected assumptions. Leave
-implementation choices within those constraints to the builder.
+Work in rounds:
 
-## 4. Approve the complete spec
+1. Identify all decisions whose prerequisites are settled. This is the frontier.
+   Pending answers and lookups block only the questions that depend on them.
+2. Ask the whole frontier. Number each question, explain the choice, and give
+   an explicit recommendation. Word it so "yes" accepts your recommendation
+   and "yes to all" accepts the round.
+3. Wait for the user's answers, then recompute the frontier. Reuse settled
+   answers unless new evidence changes them.
 
-Present the full spec or a copy the user can read. Include the problem and
-current behavior, agreed outcome, scope and exclusions, approach, constraints,
-and material trade-offs. Give each observable acceptance criterion a stable ID.
-Describe how to check it at the application's entry point. Include relevant
-failure cases, behavior to preserve, evidence, and known limits.
+Look up facts yourself. Put decisions to the user and wait. Ask independent
+questions while lookups run.
 
-Ask once for approval of this complete version. Answers to product questions
-alone do not grant approval. If the user requests changes, revise the full spec
-and present that version. Honor an explicit approval already given for the exact
-spec. A later scope change requires approval of the revised spec.
+Use this question format, including the emojis:
 
-Keep the approved text and its version together using the shared handoff. With
-Accio, use `accio path investigation` for the spec and commit the topic after
-approval. Return the exact spec and approval reference to factory or to the
-standalone caller. Design is available when the user asks for a technical plan.
+> ❓ **Q1. Cancellation scope.** Should cancellation prevent deliveries that have
+> not started, while leaving deliveries already in progress outside this change?
+>
+> ➡️ Recommended: Yes. A delivery already being sent may be impossible to recall.
+
+When every branch is settled, restate the agreed requirements, observable
+acceptance criteria, exclusions, and accepted trade-offs in chat. Wait for the
+user to confirm this shared understanding before proceeding. This confirmation
+is required even for a fully specified request.
+
+## 4. Check what the answers changed
+
+Check which assumptions the answers changed and whether the evidence covers
+every agreed requirement. Revise or discard approaches that no longer fit.
+
+Investigate remaining gaps. If new evidence raises a decision or changes
+requirements, explain it, return to the interview, and confirm the changed
+requirements before proceeding.
+
+## 5. Recommend an approach
+
+Recommend the approach that best meets the confirmed requirements. The user
+decides exclusions and deferrals. Resolve open choices and present these in
+order, with enough detail to decide in chat.
+
+- **Recap.** Briefly summarize the problem and agreed requirements. Expand on
+  changed findings or details needed to assess the approach.
+- **The approach.** What to build or change, why it meets every acceptance
+  criterion, behavior to preserve, and material consequences such as a migration.
+  Leave implementation details to design.
+- **Alternatives and uncertainties.** Compare credible alternatives when they
+  exist. Explain your preference, what remains unproven, and what design must resolve.
+- **The decision.** Ask, "Do you approve this approach and scope?" Wait for approval
+  separately from requirements confirmation. If the scope changes, revisit the
+  affected questions and evidence before presenting a revised recommendation.
+
+## 6. Write the handoff
+
+After approval, write only `investigation.md` for the design agent. Include:
+
+- The full problem explanation, including current behavior, who it affects,
+  and a concrete example. For a bug, include the failure trace, cause, and how
+  certain you are.
+- Confirmed requirements with stable IDs, acceptance criteria, exclusions,
+  and accepted trade-offs.
+- The approved approach, rationale, behavior to preserve, and consequences.
+- Relevant code paths, source citations, research, and reproduction findings.
+- Rejected approaches and reasons, and open design questions.
+
+Separate confirmed user decisions from your inferences. Add supporting detail
+without introducing decisions the user never saw.
+
+- Run `accio path investigation` and write `investigation.md` at the printed path.
+- Commit with `accio commit -m "add investigation"`.
+- Return the path and the commit line Accio prints, then stop before design.

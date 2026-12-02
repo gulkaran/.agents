@@ -11,8 +11,7 @@ work/personal classification.
 
 ## Establish the scope
 
-For factory work, start in a fresh worker using the [factory handoff](../_shared/factory.md).
-Read the approved acceptance criteria, PR base and head, repository instructions,
+Read the supplied acceptance criteria, PR base and head, repository instructions,
 and relevant existing tests. Confirm which checkout and build the running app
 serves. Work from observable requirements rather than the implementer's claims.
 Do not change product code, tests, or acceptance criteria, commit, or open a PR.
@@ -50,9 +49,8 @@ profile audit. Do not run a full feature audit on every PR.
 
 ## Run and report
 
-Run required checks against the delivered commit. After a repair, repeat the
-failed check and confirm every required criterion on the new revision.
-Drive the affected journeys. For browser work, apply the shared
+Run required checks, reusing passing results only for unchanged relevant content
+and environment. Drive the affected journeys. For browser work, apply the shared
 browser guidance even when an app profile exists. Inspect screenshots and check
 requests, persistence, responsive layout, or keyboard behavior as the criteria
 require. Capture useful diagnostics on failures. Cleanup must preserve evidence.
@@ -64,8 +62,7 @@ Return a concise report with:
   not-run outcome. Explain unavailable prerequisites and unverified boundaries.
 - Relevant screenshot paths, captions, viewport, and whether each is before or
   after. State that the selected images were visually inspected.
-- For each defect, give the steps, expected and observed results, and evidence
-  needed to reproduce it. Identify baseline issues.
+- Defects, baseline issues, and evidence paths needed to reproduce failures.
 
 Write the report and retained evidence only in the resolved evidence directory.
 Do not retain routine passing logs. A failed or unavailable required check blocks
